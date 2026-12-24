@@ -1,0 +1,183 @@
+/* 视频详情页样式 */
+.video-detail-container {
+    background: var(--bg-warm);
+    padding: 30px 0 60px;
+    margin-top: 76px;
+}
+
+.breadcrumb-custom {
+    background: transparent;
+    padding: 16px 0;
+    margin: 0;
+}
+.breadcrumb-custom .breadcrumb-item a { color: var(--text-gray); text-decoration: none; font-size: 0.85rem; }
+.breadcrumb-custom .breadcrumb-item a:hover { color: var(--primary); }
+.breadcrumb-custom .breadcrumb-item.active { color: var(--primary); }
+
+/* 视频播放卡片 */
+.video-player-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 30px;
+}
+
+.video-player-wrapper {
+    background: #000;
+    position: relative;
+}
+
+.video-player video {
+    width: 100%;
+    height: auto;
+    max-height: 500px;
+    display: block;
+}
+
+/* 视频信息 */
+.video-info-section {
+    padding: 24px;
+}
+
+.video-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+}
+
+.video-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 20px;
+}
+
+.video-meta-left {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.video-meta-left span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--text-gray);
+}
+
+.video-meta-right {
+    display: flex;
+    gap: 16px;
+}
+
+.video-meta-right span,
+.video-meta-right button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--text-gray);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.like-btn:hover { color: #dc2626; }
+.like-btn.liked { color: #dc2626; }
+.like-btn.liked i { font-weight: 900; }
+
+/* 视频描述 */
+.video-description h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-dark);
+}
+.video-description p {
+    font-size: 0.9rem;
+    color: var(--text-gray);
+    line-height: 1.6;
+}
+
+/* 相关视频 */
+.related-videos {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+.related-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border-light);
+}
+.related-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+.related-item:hover { transform: translateX(5px); }
+.related-cover {
+    position: relative;
+    width: 100px;
+    height: 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+.related-cover img { width: 100%; height: 100%; object-fit: cover; }
+.play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    color: white;
+    background: rgba(0,0,0,0.6);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.related-item:hover .play-icon { opacity: 1; }
+.related-info { flex: 1; }
+.related-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.related-meta {
+    display: flex;
+    gap: 10px;
+    font-size: 0.65rem;
+    color: var(--text-light);
+}
+.related-meta i { margin-right: 2px; }
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .video-detail-container { margin-top: 66px; padding: 20px 0 40px; }
+    .video-title { font-size: 1.2rem; }
+    .video-meta-bar { flex-direction: column; align-items: flex-start; }
+    .related-cover { width: 80px; height: 50px; }
+}

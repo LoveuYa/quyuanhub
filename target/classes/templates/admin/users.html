@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-container">
+    <div class="admin-sidebar">
+        <div class="sidebar-header"><i class="fas fa-mask"></i> <span>曲苑Hub</span><small>管理后台</small></div>
+        <ul class="sidebar-menu">
+            <li class="menu-item"><a href="/admin/dashboard"><i class="fas fa-chart-line"></i> <span>控制台</span></a></li>
+            <li class="menu-item active"><a href="/admin/users"><i class="fas fa-users"></i> <span>用户管理</span></a></li>
+            <li class="menu-item"><a href="/admin/articles"><i class="fas fa-newspaper"></i> <span>资讯管理</span></a></li>
+            <li class="menu-item"><a href="/admin/videos"><i class="fas fa-video"></i> <span>视频管理</span></a></li>
+            <li class="menu-item"><a href="/admin/forums"><i class="fas fa-comments"></i> <span>论坛管理</span></a></li>
+            <li class="menu-item"><a href="/admin/replies"><i class="fas fa-reply-all"></i> <span>回复管理</span></a></li>
+
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>退出登录</span></a>
+        </div>
+    </div>
+
+    <div class="admin-main">
+        <div class="admin-header">
+            <h2><i class="fas fa-users"></i> 用户管理</h2>
+            <div class="admin-user"><i class="fas fa-user-circle"></i> 管理员</div>
+        </div>
+        <div class="admin-content">
+            <div class="search-bar">
+                <input type="text" id="searchKeyword" class="search-input" placeholder="搜索用户名...">
+                <select id="statusFilter" class="search-input" style="width: auto;">
+                    <option value="">全部状态</option>
+                    <option value="1">正常</option>
+                    <option value="0">禁用</option>
+                </select>
+                <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i> 搜索</button>
+            </div>
+            <div class="data-table">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>用户名</th><th>昵称</th><th>邮箱</th><th>手机号</th><th>角色</th><th>状态</th><th>注册时间</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="userTableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+
+    // 退出登录功能
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                fetch('/admin/api/logout', {
+                    method: 'POST'
+                })
+                    .then(() => {
+                        window.location.href = '/admin/login';
+                    })
+                    .catch(() => {
+                        window.location.href = '/admin/login';
+                    });
+            }
+        });
+    }
+
+    function loadUsers() {
+        const keyword = document.getElementById('searchKeyword').value;
+        const status = document.getElementById('statusFilter').value;
+
+        fetch(`/admin/api/users?page=${currentPage}&size=10&keyword=${encodeURIComponent(keyword)}&status=${status}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    renderUserTable(data.data.list);
+                    totalPages = data.data.pages;
+                    renderPagination();
+                }
+            });
+    }
+
+    function renderUserTable(users) {
+        const tbody = document.getElementById('userTableBody');
+        tbody.innerHTML = '';
+        users.forEach(user => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${escapeHtml(user.username)}</td>
+                    <td>${escapeHtml(user.nickname || '-')}</td>
+                    <td>${escapeHtml(user.email || '-')}</td>
+                    <td>${escapeHtml(user.phone || '-')}</td>
+                    <td>${user.role === 'admin' ? '管理员' : '普通用户'}</td>
+                    <td><span class="status-badge ${user.status === 1 ? 'status-enabled' : 'status-disabled'}">${user.status === 1 ? '正常' : '禁用'}</span></td>
+                    <td>${formatDate(user.createTime)}</td>
+                    <td>
+                        <button class="btn-sm btn-warning" onclick="toggleUserStatus(${user.id}, ${user.status})">${user.status === 1 ? '禁用' : '启用'}</button>
+                        <button class="btn-sm btn-primary" onclick="resetPassword(${user.id})">重置密码</button>
+                        <button class="btn-sm btn-danger" onclick="deleteUser(${user.id})">删除</button>
+                    </td>
+                `;
+        });
+    }
+
+    function toggleUserStatus(userId, currentStatus) {
+        const newStatus = currentStatus === 1 ? 0 : 1;
+        fetch('/admin/api/users/status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, status: newStatus })
+        }).then(() => loadUsers());
+    }
+
+    function resetPassword(userId) {
+        if (confirm('确定要重置该用户的密码为123456吗？')) {
+            fetch('/admin/api/users/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId })
+            }).then(() => alert('密码已重置为123456'));
+        }
+    }
+
+    function deleteUser(userId) {
+        if (confirm('确定要删除该用户吗？此操作不可恢复！')) {
+            fetch('/admin/api/users/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId })
+            }).then(() => loadUsers());
+        }
+    }
+
+    function renderPagination() {
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+        if (currentPage > 1) {
+            const prev = document.createElement('button');
+            prev.textContent = '上一页';
+            prev.className = 'page-btn';
+            prev.onclick = () => { currentPage--; loadUsers(); };
+            pagination.appendChild(prev);
+        }
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.textContent = i;
+            btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+            btn.onclick = () => { currentPage = i; loadUsers(); };
+            pagination.appendChild(btn);
+        }
+        if (currentPage < totalPages) {
+            const next = document.createElement('button');
+            next.textContent = '下一页';
+            next.className = 'page-btn';
+            next.onclick = () => { currentPage++; loadUsers(); };
+            pagination.appendChild(next);
+        }
+    }
+
+    function escapeHtml(text) { if (!text) return ''; return text.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+    function formatDate(date) { if (!date) return '-'; const d = new Date(date); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+    document.getElementById('searchBtn').addEventListener('click', () => { currentPage = 1; loadUsers(); });
+    loadUsers();
+</script>
+</body>
+</html>

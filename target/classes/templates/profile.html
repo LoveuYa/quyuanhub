@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+<body>
+<!-- 引入公共导航栏，设置当前页面为空（个人中心不高亮任何主导航） -->
+<div th:replace="fragments/header :: navbar(currentPage='')"></div>
+
+<!-- 主体内容 -->
+<div class="profile-body">
+    <div class="container">
+        <!-- 个人资料卡片 -->
+        <div class="profile-card">
+            <div class="profile-cover">
+                <button class="edit-profile-btn"><i class="fas fa-edit"></i> 编辑资料</button>
+            </div>
+            <div class="profile-avatar">
+                <div class="avatar-wrapper">
+                    <div class="default-avatar" id="userAvatar">
+                        <img th:if="${user != null and user.avatar != null}" th:src="${user.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">
+                        <i th:if="${user == null or user.avatar == null}" class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="avatar-overlay">
+                        <i class="fas fa-camera"></i> 更换头像
+                    </div>
+                </div>
+                <input type="file" id="avatarInput" style="display: none;" accept="image/jpeg,image/png,image/gif">
+            </div>
+            <div class="profile-info">
+                <h2 class="profile-name" th:text="${user != null ? (user.nickname != null ? user.nickname : user.username) : '加载中...'}">加载中...</h2>
+                <div class="profile-username" th:text="${user != null ? '@' + user.username : '@username'}">@username</div>
+                <div class="profile-signature">
+                    <i class="fas fa-quote-left me-1"></i>
+                    <span th:text="${user != null and user.signature != null ? user.signature : '这个人很懒，还没有个性签名~'}">加载中...</span>
+                </div>
+                <!-- 统计数据 -->
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="number" th:text="${postCount}">0</div>
+                        <div class="label">帖子</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="number" th:text="${replyCount}">0</div>
+                        <div class="label">回复</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="number" th:text="${favoriteCount}">0</div>
+                        <div class="label">收藏</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="number" th:text="${fansCount}">0</div>
+                        <div class="label">粉丝</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 导航标签 -->
+        <div class="profile-nav">
+            <div class="nav-item active" data-tab="profile">个人资料</div>
+            <div class="nav-item" data-tab="posts">我的帖子</div>
+            <div class="nav-item" data-tab="favorites">我的收藏</div>
+            <div class="nav-item" data-tab="history">浏览历史</div>
+            <div class="nav-item" data-tab="password">修改密码</div>
+        </div>
+
+        <!-- 面板1：个人资料 -->
+        <div id="profilePanel" class="content-panel">
+            <div class="panel-title">
+                <span><i class="fas fa-user-edit"></i> 编辑个人资料</span>
+            </div>
+            <form id="editProfileForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-row">
+                            <label class="form-label">用户名</label>
+                            <input type="text" id="profileUsername" class="form-control" th:value="${user.username}" disabled>
+                            <div class="form-hint">用户名不可修改</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-row">
+                            <label class="form-label">昵称</label>
+                            <input type="text" id="nickname" name="nickname" class="form-control" th:value="${user.nickname != null ? user.nickname : user.username}">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-row">
+                            <label class="form-label">邮箱</label>
+                            <input type="email" id="email" name="email" class="form-control" th:value="${user.email}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-row">
+                            <label class="form-label">手机号</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" th:value="${user.phone}">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label class="form-label">个性签名</label>
+                    <textarea id="signature" name="signature" class="form-control" rows="3" th:text="${user.signature}"></textarea>
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn-primary-custom">保存修改</button>
+                    <button type="button" class="btn-outline-custom ms-2" id="cancelBtn">取消</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 面板2：我的帖子 -->
+        <div id="postsPanel" class="content-panel" style="display: none;">
+            <div class="panel-title">
+                <span><i class="fas fa-comments"></i> 我的帖子</span>
+                <span class="text-muted" style="font-size: 0.8rem;">共 <span id="userPostCount">0</span> 篇帖子</span>
+            </div>
+            <div id="userPostsList">
+                <!-- 帖子列表会动态加载 -->
+            </div>
+            <div id="userPostsEmpty" class="empty-state" style="display: none;">
+                <i class="fas fa-edit"></i>
+                <p>暂无帖子，去论坛发布第一帖吧！</p>
+                <a th:href="@{/forum/create}" class="btn-primary-custom" style="margin-top: 15px;">发布新帖</a>
+            </div>
+            <!-- 分页 -->
+            <div id="userPostsPagination" class="pagination-custom" style="display: none;">
+                <button class="page-btn" id="prevPageBtn">上一页</button>
+                <span id="pageInfo" style="margin: 0 15px;"></span>
+                <button class="page-btn" id="nextPageBtn">下一页</button>
+            </div>
+        </div>
+
+        <!-- 面板3：我的收藏 -->
+        <div id="favoritesPanel" class="content-panel" style="display: none;">
+            <div class="panel-title">
+                <span><i class="fas fa-heart"></i> 我的收藏</span>
+                <span class="text-muted" style="font-size: 0.8rem;">共 <span th:text="${favoriteCount}">0</span> 个收藏</span>
+            </div>
+            <div th:if="${#lists.isEmpty(favorites)}" class="empty-state">
+                <i class="fas fa-heart"></i>
+                <p>暂无收藏，去收藏喜欢的视频或帖子吧！</p>
+            </div>
+            <div class="favorite-grid">
+                <div th:each="fav : ${favorites}" class="favorite-card" th:data-type="${fav.type}" th:data-id="${fav.targetId}">
+                    <div class="favorite-cover">
+                        <img th:src="${fav.coverUrl}" alt="封面">
+                        <span class="favorite-type" th:text="${fav.typeName}">类型</span>
+                    </div>
+                    <div class="favorite-info">
+                        <div class="favorite-title" th:text="${fav.title}">标题</div>
+                        <div class="favorite-meta">收藏时间：<span th:text="${#dates.format(fav.createTime, 'yyyy-MM-dd')}">日期</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 面板4：浏览历史 -->
+        <div id="historyPanel" class="content-panel" style="display: none;">
+            <div class="panel-title">
+                <span><i class="fas fa-history"></i> 浏览历史</span>
+                <span class="text-muted" style="font-size: 0.8rem;">最近30天记录</span>
+            </div>
+            <div th:if="${#lists.isEmpty(histories)}" class="empty-state">
+                <i class="fas fa-history"></i>
+                <p>暂无浏览记录</p>
+            </div>
+            <div th:each="history : ${histories}" class="history-item" th:data-type="${history.type}" th:data-id="${history.targetId}">
+                <div class="history-cover">
+                    <img th:src="${history.coverUrl}" alt="封面">
+                </div>
+                <div class="history-info">
+                    <div class="history-title" th:text="${history.title}">标题</div>
+                    <div class="history-time">浏览时间：<span th:text="${#dates.format(history.browseTime, 'yyyy-MM-dd HH:mm')}">时间</span></div>
+                </div>
+                <div class="history-type" th:text="${history.typeName}">类型</div>
+            </div>
+        </div>
+
+        <!-- 面板5：修改密码 -->
+        <div id="passwordPanel" class="content-panel" style="display: none;">
+            <div class="panel-title">
+                <span><i class="fas fa-lock"></i> 修改密码</span>
+            </div>
+            <form id="passwordForm" class="password-form">
+                <div class="form-row">
+                    <label class="form-label">当前密码</label>
+                    <input type="password" id="oldPassword" class="form-control" placeholder="请输入当前密码">
+                </div>
+                <div class="form-row">
+                    <label class="form-label">新密码</label>
+                    <input type="password" id="newPassword" class="form-control" placeholder="请输入新密码（至少6位）">
+                    <div class="form-hint">密码长度6-20位，建议包含数字和字母</div>
+                </div>
+                <div class="form-row">
+                    <label class="form-label">确认新密码</label>
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="请再次输入新密码">
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn-primary-custom">确认修改</button>
+                    <button type="button" class="btn-outline-custom ms-2" id="cancelPwdBtn">取消</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 隐藏字段 -->
+        <input type="hidden" id="currentUserId" th:value="${user.id}">
+
+    </div>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/js/profile.js}"></script>
+<!-- 引入退出登录脚本 -->
+<div th:replace="fragments/header :: logoutScript"></div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资讯管理 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-container">
+    <!-- 侧边栏 -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-mask"></i> <span>曲苑Hub</span>
+            <small>管理后台</small>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item"><a href="/admin/dashboard"><i class="fas fa-chart-line"></i> <span>控制台</span></a></li>
+            <li class="menu-item"><a href="/admin/users"><i class="fas fa-users"></i> <span>用户管理</span></a></li>
+            <li class="menu-item active"><a href="/admin/articles"><i class="fas fa-newspaper"></i> <span>资讯管理</span></a></li>
+            <li class="menu-item"><a href="/admin/videos"><i class="fas fa-video"></i> <span>视频管理</span></a></li>
+            <li class="menu-item"><a href="/admin/forums"><i class="fas fa-comments"></i> <span>论坛管理</span></a></li>
+            <li class="menu-item"><a href="/admin/replies"><i class="fas fa-reply-all"></i> <span>回复管理</span></a></li>
+
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>退出登录</span></a>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <h2><i class="fas fa-newspaper"></i> 资讯管理</h2>
+            <div class="admin-user"><i class="fas fa-user-circle"></i> 管理员</div>
+        </div>
+        <div class="admin-content">
+            <div class="search-bar">
+                <input type="text" id="searchKeyword" class="search-input" placeholder="搜索资讯标题...">
+                <select id="statusFilter" class="search-input" style="width: auto;">
+                    <option value="">全部状态</option>
+                    <option value="1">已发布</option>
+                    <option value="0">草稿</option>
+                </select>
+                <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i> 搜索</button>
+            </div>
+            <div class="data-table">
+                <table>
+                    <thead>
+                    <tr><th>ID</th><th>标题</th><th>作者</th><th>阅读量</th><th>状态</th><th>发布时间</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="articleTableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+
+    // 退出登录功能
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                fetch('/admin/api/logout', { method: 'POST' })
+                    .then(() => { window.location.href = '/admin/login'; })
+                    .catch(() => { window.location.href = '/admin/login'; });
+            }
+        });
+    }
+
+    function loadArticles() {
+        const keyword = document.getElementById('searchKeyword').value;
+        const status = document.getElementById('statusFilter').value;
+
+        fetch(`/admin/api/articles?page=${currentPage}&size=10&keyword=${encodeURIComponent(keyword)}&status=${status}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    renderArticleTable(data.data.list);
+                    totalPages = data.data.pages;
+                    renderPagination();
+                }
+            })
+            .catch(err => console.error('加载失败:', err));
+    }
+
+    function renderArticleTable(articles) {
+        const tbody = document.getElementById('articleTableBody');
+        tbody.innerHTML = '';
+        articles.forEach(article => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                    <td>${article.id}</td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(article.title)}</td>
+                    <td>${escapeHtml(article.author || '未知')}</td>
+                    <td>${article.viewCount || 0}</td>
+                    <td><span class="status-badge ${article.status === 1 ? 'status-enabled' : 'status-disabled'}">${article.status === 1 ? '已发布' : '草稿'}</span></td>
+                    <td>${formatDate(article.createTime)}</td>
+                    <td><button class="btn-sm btn-danger" onclick="deleteArticle(${article.id})">删除</button></td>
+                `;
+        });
+    }
+
+    function deleteArticle(articleId) {
+        if (confirm('确定要删除该资讯吗？')) {
+            fetch('/admin/api/articles/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ articleId: articleId })
+            }).then(() => loadArticles());
+        }
+    }
+
+    function renderPagination() {
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+        if (currentPage > 1) {
+            const prev = document.createElement('button');
+            prev.textContent = '上一页';
+            prev.className = 'page-btn';
+            prev.onclick = () => { currentPage--; loadArticles(); };
+            pagination.appendChild(prev);
+        }
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.textContent = i;
+            btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+            btn.onclick = () => { currentPage = i; loadArticles(); };
+            pagination.appendChild(btn);
+        }
+        if (currentPage < totalPages) {
+            const next = document.createElement('button');
+            next.textContent = '下一页';
+            next.className = 'page-btn';
+            next.onclick = () => { currentPage++; loadArticles(); };
+            pagination.appendChild(next);
+        }
+    }
+
+    function escapeHtml(text) { if (!text) return ''; return text.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+    function formatDate(date) { if (!date) return '-'; const d = new Date(date); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+    document.getElementById('searchBtn').addEventListener('click', () => { currentPage = 1; loadArticles(); });
+    loadArticles();
+</script>
+</body>
+</html>

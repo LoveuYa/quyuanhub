@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>论坛管理 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-container">
+    <!-- 侧边栏 -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-mask"></i> <span>曲苑Hub</span>
+            <small>管理后台</small>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item"><a href="/admin/dashboard"><i class="fas fa-chart-line"></i> <span>控制台</span></a></li>
+            <li class="menu-item"><a href="/admin/users"><i class="fas fa-users"></i> <span>用户管理</span></a></li>
+            <li class="menu-item"><a href="/admin/articles"><i class="fas fa-newspaper"></i> <span>资讯管理</span></a></li>
+            <li class="menu-item"><a href="/admin/videos"><i class="fas fa-video"></i> <span>视频管理</span></a></li>
+            <li class="menu-item active"><a href="/admin/forums"><i class="fas fa-comments"></i> <span>论坛管理</span></a></li>
+            <li class="menu-item"><a href="/admin/replies"><i class="fas fa-reply-all"></i> <span>回复管理</span></a></li>
+
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>退出登录</span></a>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <h2><i class="fas fa-comments"></i> 论坛管理</h2>
+            <div class="admin-user"><i class="fas fa-user-circle"></i> 管理员</div>
+        </div>
+        <div class="admin-content">
+            <div class="search-bar">
+                <input type="text" id="searchKeyword" class="search-input" placeholder="搜索帖子标题...">
+                <button id="searchBtn" class="search-btn"><i class="fas fa-search"></i> 搜索</button>
+            </div>
+            <div class="data-table">
+                <table class="table">
+                    <thead>
+                    <tr><th>ID</th><th>标题</th><th>作者ID</th><th>回复数</th><th>浏览量</th><th>是否置顶</th><th>状态</th><th>发布时间</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="postTableBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination" id="pagination"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentPage = 1;
+    let totalPages = 1;
+
+    // 加载帖子列表
+    function loadPosts() {
+        const keyword = document.getElementById('searchKeyword').value;
+        let url = `/admin/api/posts?page=${currentPage}&size=10`;
+        if (keyword) {
+            url += `&keyword=${encodeURIComponent(keyword)}`;
+        }
+
+        fetch(url)
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    renderPostTable(data.data.list);
+                    totalPages = data.data.pages;
+                    renderPagination();
+                } else {
+                    console.error('加载失败:', data.message);
+                }
+            })
+            .catch(err => console.error('请求失败:', err));
+    }
+
+    // 渲染帖子表格
+    function renderPostTable(posts) {
+        const tbody = document.getElementById('postTableBody');
+        tbody.innerHTML = '';
+
+        if (!posts || posts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">暂无数据</td></tr>';
+            return;
+        }
+
+        posts.forEach(post => {
+            const row = tbody.insertRow();
+            const isTop = post.isTop === 1;
+            const isDeleted = post.status === 0;
+
+            row.innerHTML = `
+                    <td>${post.id}</td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(post.title)}</td>
+                    <td>${post.userId}</td>
+                    <td>${post.replyCount || 0}</td>
+                    <td>${post.viewCount || 0}</td>
+                    <td>
+                        <span class="status-badge ${isTop ? 'status-enabled' : ''}">
+                            ${isTop ? '已置顶' : '未置顶'}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${isDeleted ? 'status-disabled' : 'status-enabled'}">
+                            ${isDeleted ? '已删除' : '正常'}
+                        </span>
+                    </td>
+                    <td>${formatDate(post.createTime)}</td>
+                    <td>
+                        <button class="btn-sm ${isTop ? 'btn-warning' : 'btn-primary'}" onclick="toggleTop(${post.id}, ${post.isTop || 0})">
+                            ${isTop ? '取消置顶' : '置顶'}
+                        </button>
+                        ${!isDeleted ? `<button class="btn-sm btn-danger" onclick="deletePost(${post.id})">删除</button>` : ''}
+                    </td>
+                `;
+        });
+    }
+
+    // 置顶/取消置顶
+    function toggleTop(postId, currentTop) {
+        const newTop = currentTop === 1 ? 0 : 1;
+        const action = newTop === 1 ? '置顶' : '取消置顶';
+
+        if (confirm(`确定要${action}该帖子吗？`)) {
+            fetch('/admin/api/posts/top', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ postId: postId, isTop: newTop })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        alert(data.message);
+                        loadPosts(); // 刷新列表
+                    } else {
+                        alert(data.message || '操作失败');
+                    }
+                })
+                .catch(err => {
+                    console.error('请求失败:', err);
+                    alert('网络错误，请稍后重试');
+                });
+        }
+    }
+
+    // 删除帖子
+    function deletePost(postId) {
+        if (confirm('确定要删除该帖子吗？此操作不可恢复！')) {
+            fetch('/admin/api/posts/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ postId: postId })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        alert(data.message);
+                        loadPosts(); // 刷新列表
+                    } else {
+                        alert(data.message || '删除失败');
+                    }
+                })
+                .catch(err => {
+                    console.error('请求失败:', err);
+                    alert('网络错误，请稍后重试');
+                });
+        }
+    }
+
+    // 分页
+    function renderPagination() {
+        const pagination = document.getElementById('pagination');
+        pagination.innerHTML = '';
+
+        if (totalPages <= 1) return;
+
+        if (currentPage > 1) {
+            const prev = document.createElement('button');
+            prev.textContent = '上一页';
+            prev.className = 'page-btn';
+            prev.onclick = () => { currentPage--; loadPosts(); };
+            pagination.appendChild(prev);
+        }
+
+        for (let i = 1; i <= totalPages; i++) {
+            if (i < currentPage - 2) continue;
+            if (i > currentPage + 2) continue;
+
+            const btn = document.createElement('button');
+            btn.textContent = i;
+            btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+            btn.onclick = () => { currentPage = i; loadPosts(); };
+            pagination.appendChild(btn);
+        }
+
+        if (currentPage < totalPages) {
+            const next = document.createElement('button');
+            next.textContent = '下一页';
+            next.className = 'page-btn';
+            next.onclick = () => { currentPage++; loadPosts(); };
+            pagination.appendChild(next);
+        }
+    }
+
+    // 辅助函数
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function formatDate(date) {
+        if (!date) return '-';
+        const d = new Date(date);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    // 退出登录
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                fetch('/admin/api/logout', { method: 'POST' })
+                    .then(() => { window.location.href = '/admin/login'; })
+                    .catch(() => { window.location.href = '/admin/login'; });
+            }
+        });
+    }
+
+    // 搜索
+    document.getElementById('searchBtn').addEventListener('click', () => {
+        currentPage = 1;
+        loadPosts();
+    });
+
+    // 回车搜索
+    document.getElementById('searchKeyword').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            currentPage = 1;
+            loadPosts();
+        }
+    });
+
+    // 初始加载
+    loadPosts();
+</script>
+</body>
+</html>

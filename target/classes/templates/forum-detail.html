@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${post.title} + ' - 曲苑Hub论坛'">帖子详情 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/forum-detail.css}">
+</head>
+<body>
+
+<!-- 引入公共导航栏 -->
+<div th:replace="fragments/header :: navbar(currentPage='forum')"></div>
+
+<!-- 面包屑导航 -->
+<div class="container">
+    <nav class="breadcrumb-custom">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/forum/list}">交流论坛</a></li>
+            <li class="breadcrumb-item active" th:text="${post.title}">帖子详情</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- 帖子详情区域 -->
+<div class="forum-detail-container">
+    <div class="container">
+
+        <!-- 主贴 -->
+        <div class="main-post-card">
+            <!-- 作者信息区 -->
+            <div class="author-sidebar">
+                <div class="author-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="author-name" th:text="${post.authorName}">作者名</div>
+            </div>
+
+            <!-- 内容区 -->
+            <div class="post-content-wrapper">
+                <div class="post-header">
+                    <h1 class="post-title" th:text="${post.title}">帖子标题</h1>
+                    <div class="post-meta">
+                        <span><i class="fas fa-calendar"></i> <span th:text="${#dates.format(post.createTime, 'yyyy-MM-dd HH:mm')}">发布时间</span></span>
+                        <span><i class="fas fa-eye"></i> <span th:text="${post.viewCount}">0</span> 浏览</span>
+                    </div>
+                </div>
+                <div class="post-body" th:utext="${post.content}">
+                    帖子内容
+                </div>
+            </div>
+        </div>
+
+        <!-- 回复区域 -->
+        <div class="reply-section">
+            <div class="reply-header">
+                <h3><i class="fas fa-comments"></i> 全部回复 (<span th:text="${totalReplies}">0</span>)</h3>
+            </div>
+
+            <!-- 发表回复 -->
+            <div class="reply-form" th:if="${session.user != null}">
+                <div class="reply-form-header">
+                    <i class="fas fa-user-circle"></i>
+                    <span th:text="${session.user.nickname != null ? session.user.nickname : session.user.username}"></span>
+                </div>
+                <textarea id="replyContent" placeholder="写下你的回复..." rows="4"></textarea>
+                <button class="submit-reply-btn" th:data-id="${post.id}">发表回复</button>
+            </div>
+            <div class="reply-login-tip" th:if="${session.user == null}">
+                <p><a th:href="@{/user/login}">登录</a> 后可以发表回复</p>
+            </div>
+
+            <!-- 回复列表 -->
+            <div class="reply-list" id="replyList">
+                <div th:each="reply : ${replies}" class="reply-item" th:data-id="${reply.id}">
+                    <div class="reply-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="reply-content">
+                        <div class="reply-author">
+                            <span class="author-name" th:text="${reply.authorName}">用户名</span>
+                            <span class="reply-time" th:text="${#dates.format(reply.createTime, 'yyyy-MM-dd HH:mm')}">时间</span>
+                            <span class="reply-floor" th:text="'#' + ${reply.floor}">楼层</span>
+                        </div>
+                        <div class="reply-text" th:text="${reply.content}">回复内容</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination-custom" th:if="${totalPages > 1}">
+                <button class="page-btn" th:disabled="${currentPage == 1}" th:onclick="'goToPage(' + (${currentPage} - 1) + ')'">上一页</button>
+                <div th:each="page : ${#numbers.sequence(1, totalPages)}">
+                    <button class="page-btn" th:classappend="${page == currentPage} ? 'active' : ''" th:onclick="'goToPage(' + ${page} + ')'" th:text="${page}">1</button>
+                </div>
+                <button class="page-btn" th:disabled="${currentPage == totalPages}" th:onclick="'goToPage(' + (${currentPage} + 1) + ')'">下一页</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部 -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="fas fa-mask"></i> 曲苑Hub</h5>
+                <p>传承国粹艺术，弘扬传统文化<br>为广大戏曲爱好者提供交流学习的平台</p>
+            </div>
+            <div class="col-md-2">
+                <h5>快速链接</h5>
+                <ul class="footer-links"><li><a href="#">关于我们</a></li><li><a href="#">联系我们</a></li><li><a href="#">版权声明</a></li></ul>
+            </div>
+            <div class="col-md-3">
+                <h5>内容导航</h5>
+                <ul class="footer-links">
+                    <li><a th:href="@{/video/list}">戏曲视频</a></li>
+                    <li><a th:href="@{/article/list}">曲艺资讯</a></li>
+                    <li><a th:href="@{/forum/list}">交流论坛</a></li>
+                    <li><a th:href="@{/resource/list}">资源下载</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>关注我们</h5>
+                <p><i class="fab fa-weixin"></i> 微信公众号：曲苑Hub</p>
+                <p><i class="fab fa-weibo"></i> 新浪微博：@曲苑Hub</p>
+                <p><i class="fas fa-envelope"></i> 邮箱：quyuanhub@qq.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2024 曲苑Hub | 传统曲艺文化传播与交流平台 | 传承国粹 交流共享</p></div>
+    </div>
+</footer>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/js/forum-detail.js}"></script>
+<!-- 引入退出登录脚本 -->
+<div th:replace="fragments/header :: logoutScript"></div>
+
+<script>
+    // 分页跳转函数
+    function goToPage(page) {
+        if (page < 1) return;
+        var url = new URL(window.location.href);
+        url.searchParams.set('page', page);
+        window.location.href = url.toString();
+    }
+</script>
+</body>
+</html>

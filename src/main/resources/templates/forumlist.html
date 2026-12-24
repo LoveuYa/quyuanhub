@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交流论坛 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/forum.css}">
+</head>
+<body>
+
+<!-- 引入公共导航栏，设置当前页面为 forum -->
+<div th:replace="fragments/header :: navbar(currentPage='forum')"></div>
+
+<!-- 页面头部 -->
+<div class="forum-header">
+    <div class="container">
+        <div class="text-center">
+            <h1 class="header-title">戏迷交流论坛</h1>
+            <p class="header-subtitle">与全国戏曲爱好者交流心得，分享学习经验，共同传承国粹艺术</p>
+        </div>
+    </div>
+</div>
+
+<!-- 面包屑导航 -->
+<div class="container">
+    <nav class="breadcrumb-custom">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+            <li class="breadcrumb-item active">交流论坛</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- 主内容区域 -->
+<div class="content-wrapper">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- 左侧：论坛内容 -->
+            <div class="col-lg-8">
+
+                <!-- 快捷操作栏 -->
+                <div class="quick-actions">
+                    <!-- 修改后 -->
+                    <a href="/forum/create" class="post-btn" th:if="${session.user != null}">
+                        <i class="fas fa-edit"></i> 发布新帖
+                    </a>
+                    <button class="post-btn" id="needLoginBtn" th:if="${session.user == null}" onclick="window.location.href='/user/login'">
+                        <i class="fas fa-edit"></i> 登录后发帖
+                    </button>
+                    <div class="sort-btns">
+                        <button class="sort-btn" th:classappend="${sortType == 'lastReply' ? 'active' : ''}" data-sort="lastReply">最新回复</button>
+                        <button class="sort-btn" th:classappend="${sortType == 'newest' ? 'active' : ''}" data-sort="newest">最新发布</button>
+                        <button class="sort-btn" th:classappend="${sortType == 'hot' ? 'active' : ''}" data-sort="hot">热门帖子</button>
+                        <button class="sort-btn" th:classappend="${sortType == 'essence' ? 'active' : ''}" data-sort="essence">精华帖</button>
+                    </div>
+                </div>
+
+                <!-- 帖子列表 -->
+                <div class="post-list">
+                    <!-- 列表头部 -->
+                    <div class="post-list-header">
+                        <div class="post-header-title">主题</div>
+                        <div class="post-header-reply">回复</div>
+                        <div class="post-header-like">点赞</div>
+                        <div class="post-header-last">最后发表</div>
+                    </div>
+
+                    <!-- 置顶帖子 -->
+                    <div th:each="topPost : ${topPosts}" class="post-card top" th:data-id="${topPost.id}">
+                        <div class="post-icon">
+                            <i class="fas fa-thumbtack top-icon"></i>
+                        </div>
+                        <div class="post-content">
+                            <div class="post-title">
+                                <a th:href="@{/forum/detail/{id}(id=${topPost.id})}" th:text="${topPost.title}">置顶帖子标题</a>
+                                <span class="post-tag top-tag">置顶</span>
+                            </div>
+                            <div class="post-meta">
+            <span class="post-author">
+    <img th:if="${post.avatar != null}" th:src="${post.avatar}" class="author-avatar-small">
+    <i th:unless="${post.avatar != null}" class="fas fa-user-circle"></i>
+    <span th:text="${post.authorName}">作者</span>
+</span>
+                                <span><i class="fas fa-calendar"></i> <span th:text="${#dates.format(topPost.createTime, 'yyyy-MM-dd')}">日期</span></span>
+                                <span><i class="fas fa-tag"></i> <span>论坛讨论</span></span>
+                            </div>
+                        </div>
+                        <div class="post-reply" th:text="${topPost.replyCount}">0</div>
+                        <div class="post-like" th:text="${topPost.likeCount}">0</div>
+                        <div class="post-last">
+                            <div class="last-user">--</div>
+                            <div>--</div>
+                        </div>
+                    </div>
+
+                    <!-- 普通帖子 -->
+                    <div th:each="post : ${posts}" class="post-card" th:data-id="${post.id}">
+                        <div class="post-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="post-content">
+                            <div class="post-title">
+                                <a th:href="@{/forum/detail/{id}(id=${post.id})}" th:text="${post.title}">帖子标题</a>
+                            </div>
+                            <div class="post-meta">
+            <span class="post-author">
+                <i class="fas fa-user-circle"></i> <span th:text="${post.userId}">作者ID</span>
+            </span>
+                                <span><i class="fas fa-calendar"></i> <span th:text="${#dates.format(post.createTime, 'yyyy-MM-dd')}">日期</span></span>
+                                <span><i class="fas fa-tag"></i> <span>论坛讨论</span></span>
+                            </div>
+                        </div>
+                        <div class="post-reply" th:text="${post.replyCount}">0</div>
+                        <div class="post-like" th:text="${post.likeCount}">0</div>
+                        <div class="post-last">
+                            <div class="last-user">--</div>
+                            <div>--</div>
+                        </div>
+                    </div>
+
+                    <!-- 暂无数据提示 -->
+                    <div th:if="${#lists.isEmpty(posts) and #lists.isEmpty(topPosts)}" class="empty-state">
+                        <i class="fas fa-comments"></i>
+                        <p>暂无帖子，快来发布第一帖吧！</p>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination-custom" th:if="${totalPages > 0}">
+                        <button class="page-btn" th:disabled="${currentPage == 1}" th:onclick="'goToPage(' + (${currentPage} - 1) + ')'">上一页</button>
+                        <div th:each="page : ${#numbers.sequence(1, totalPages)}">
+                            <button class="page-btn" th:classappend="${page == currentPage} ? 'active' : ''" th:onclick="'goToPage(' + ${page} + ')'" th:text="${page}">1</button>
+                        </div>
+                        <button class="page-btn" th:disabled="${currentPage == totalPages}" th:onclick="'goToPage(' + (${currentPage} + 1) + ')'">下一页</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：侧边栏 -->
+            <div class="col-lg-4">
+                <div class="sidebar">
+
+                    <!-- 用户信息卡片 -->
+                    <div class="user-card">
+                        <div th:if="${session.user != null}">
+                            <div class="user-info">
+                                <div class="user-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="user-details">
+                                    <h4 th:text="${session.user.nickname != null ? session.user.nickname : session.user.username}">用户名</h4>
+                                    <p>积分：<span>0</span></p>
+                                </div>
+                            </div>
+                            <div class="user-stats">
+                                <div class="stat-item">
+                                    <div class="stat-number">0</div>
+                                    <div class="stat-label">帖子</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">0</div>
+                                    <div class="stat-label">回复</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-number">0</div>
+                                    <div class="stat-label">获赞</div>
+                                </div>
+                            </div>
+                            <button class="login-link" onclick="window.location.href='/user/profile'">进入个人中心</button>
+                        </div>
+                        <div th:if="${session.user == null}">
+                            <div class="login-tip">
+                                <i class="fas fa-user-circle" style="font-size: 50px; color: var(--text-light); margin-bottom: 10px; display: inline-block;"></i>
+                                <p>登录后可以发帖、回复、点赞</p>
+                                <button class="login-link" onclick="window.location.href='/user/login'">立即登录 / 注册</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 热门帖子卡片 -->
+                    <div class="hot-card">
+                        <div class="card-title">
+                            <i class="fas fa-fire"></i> 热门帖子排行
+                        </div>
+                        <ul class="hot-post-list">
+                            <li th:each="hot,stat : ${hotPosts}" class="hot-post-item">
+                                <span class="hot-post-rank" th:classappend="${stat.index == 0 ? 'top' : ''}" th:text="${stat.count}">1</span>
+                                <span class="hot-post-title">
+                                    <a th:href="@{/forum/detail/{id}(id=${hot.id})}" th:text="${hot.title}">热门标题</a>
+                                </span>
+                                <span class="hot-post-reply" th:text="${hot.replyCount} + '回复'">0回复</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 板块导航 -->
+                    <div class="board-nav">
+                        <div class="board-header">
+                            <i class="fas fa-th-large"></i> 板块导航
+                        </div>
+                        <ul class="board-list">
+                            <li class="board-item" th:classappend="${currentBoard == null ? 'active' : ''}" data-board-id="">
+                                <div class="board-name">
+                                    <i class="fas fa-comments"></i>
+                                    <span>全部板块</span>
+                                </div>
+                                <div class="board-count" th:text="${totalPostCount} + '帖子'">全部帖子</div>
+                            </li>
+                            <li th:each="board : ${boards}" class="board-item" th:classappend="${currentBoard == board.id ? 'active' : ''}" th:data-board-id="${board.id}">
+                                <div class="board-name">
+                                    <i th:class="${board.icon}"></i>
+                                    <span th:text="${board.name}">板块名称</span>
+                                </div>
+                                <div class="board-count" th:text="${board.postCount} + '帖子'">0帖子</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部 -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="fas fa-mask"></i> 曲苑Hub</h5>
+                <p>传承国粹艺术，弘扬传统文化<br>为广大戏曲爱好者提供交流学习的平台</p>
+            </div>
+            <div class="col-md-2">
+                <h5>快速链接</h5>
+                <ul class="footer-links">
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系我们</a></li>
+                    <li><a href="#">版权声明</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>内容导航</h5>
+                <ul class="footer-links">
+                    <li><a th:href="@{/video/list}">戏曲视频</a></li>
+                    <li><a th:href="@{/article/list}">曲艺资讯</a></li>
+                    <li><a th:href="@{/forum/list}">交流论坛</a></li>
+                    <li><a th:href="@{/resource/list}">资源下载</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>关注我们</h5>
+                <p><i class="fab fa-weixin"></i> 微信公众号：曲苑Hub</p>
+                <p><i class="fab fa-weibo"></i> 新浪微博：@曲苑Hub</p>
+                <p><i class="fas fa-envelope"></i> 邮箱：quyuanhub@qq.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 曲苑Hub | 传统曲艺文化传播与交流平台 | 传承国粹 交流共享</p>
+        </div>
+    </div>
+</footer>
+
+<!-- 发帖弹窗 -->
+<div id="postModal" class="modal-overlay" style="display: none;">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3><i class="fas fa-edit"></i> 发布新帖</h3>
+            <button class="modal-close" onclick="closePostModal()">&times;</button>
+        </div>
+        <form id="postForm" th:action="@{/forum/create}" method="post">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>选择板块</label>
+                    <select id="boardId" name="boardId" required>
+                        <option value="">请选择板块</option>
+                        <option th:each="board : ${boards}" th:value="${board.id}" th:text="${board.name}">板块名称</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>帖子标题</label>
+                    <input type="text" id="title" name="title" placeholder="请输入标题" required>
+                </div>
+                <div class="form-group">
+                    <label>帖子内容</label>
+                    <textarea id="content" name="content" rows="6" placeholder="请输入内容..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closePostModal()">取消</button>
+                <button type="submit" class="btn-submit">发布帖子</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 回到顶部按钮 -->
+<div class="back-to-top">
+    <i class="fas fa-arrow-up"></i>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/forum.js}"></script>
+<!-- 引入退出登录脚本 -->
+<div th:replace="fragments/header :: logoutScript"></div>
+
+<script>
+    // 分页跳转函数
+    function goToPage(page) {
+        if (page < 1) return;
+        var url = new URL(window.location.href);
+        url.searchParams.set('page', page);
+        window.location.href = url.toString();
+    }
+
+    // 板块切换
+    document.querySelectorAll('.board-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+            var boardId = this.getAttribute('data-board-id');
+            var url = new URL(window.location.href);
+            if (boardId) {
+                url.searchParams.set('boardId', boardId);
+            } else {
+                url.searchParams.delete('boardId');
+            }
+            url.searchParams.set('page', 1);
+            window.location.href = url.toString();
+        });
+    });
+
+    // 排序切换
+    document.querySelectorAll('.sort-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var sort = this.getAttribute('data-sort');
+            var url = new URL(window.location.href);
+            url.searchParams.set('sort', sort);
+            url.searchParams.set('page', 1);
+            window.location.href = url.toString();
+        });
+    });
+
+    // 发布新帖弹窗
+    const showPostModal = document.getElementById('showPostModal');
+    const postModal = document.getElementById('postModal');
+
+    function showPostModalFunc() {
+        if (postModal) postModal.style.display = 'flex';
+    }
+
+    function closePostModal() {
+        if (postModal) postModal.style.display = 'none';
+    }
+
+    if (showPostModal) {
+        showPostModal.addEventListener('click', showPostModalFunc);
+    }
+
+    // 点击模态框外部关闭
+    if (postModal) {
+        postModal.addEventListener('click', function(e) {
+            if (e.target === postModal) {
+                closePostModal();
+            }
+        });
+    }
+</script>
+</body>
+</html>

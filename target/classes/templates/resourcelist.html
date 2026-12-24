@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源下载 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 使用更稳定的 Font Awesome CDN -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/resource.css}">
+</head>
+<body>
+
+<!-- 引入公共导航栏，设置当前页面为 resource -->
+<div th:replace="fragments/header :: navbar(currentPage='resource')"></div>
+
+<!-- 页面头部 -->
+<div class="resource-header">
+    <div class="container">
+        <div class="text-center">
+            <h1 class="header-title">资源下载中心</h1>
+            <p class="header-subtitle">曲谱、剧本、教学视频、音频资料免费下载，助力戏曲学习</p>
+        </div>
+    </div>
+</div>
+
+<!-- 面包屑导航 -->
+<div class="container">
+    <nav class="breadcrumb-custom">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+            <li class="breadcrumb-item active">资源下载</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- 主内容区域 -->
+<div class="content-wrapper">
+    <div class="container">
+
+        <!-- 统计卡片（动态数据） -->
+        <div class="row stats-row">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                    <div class="stat-number" th:text="${totalCount}">0</div>
+                    <div class="stat-label">总资源数</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-download"></i></div>
+                    <div class="stat-number" th:text="${totalDownloadCount}">0</div>
+                    <div class="stat-label">总下载量</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-music"></i></div>
+                    <div class="stat-number" th:text="${scoreCount}">0</div>
+                    <div class="stat-label">曲谱资源</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-video"></i></div>
+                    <div class="stat-number" th:text="${videoCount}">0</div>
+                    <div class="stat-label">教学视频</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分类导航栏 -->
+        <div class="category-nav">
+            <button class="category-btn" th:classappend="${category == null ? 'active' : ''}" data-category="">
+                <i class="fas fa-th-large"></i><span>全部</span>
+            </button>
+            <button class="category-btn" th:classappend="${category == 'score' ? 'active' : ''}" data-category="score">
+                <i class="fas fa-music"></i><span>曲谱</span>
+            </button>
+            <button class="category-btn" th:classappend="${category == 'script' ? 'active' : ''}" data-category="script">
+                <i class="fas fa-file-alt"></i><span>剧本</span>
+            </button>
+            <button class="category-btn" th:classappend="${category == 'audio' ? 'active' : ''}" data-category="audio">
+                <i class="fas fa-headphones"></i><span>音频</span>
+            </button>
+            <button class="category-btn" th:classappend="${category == 'video' ? 'active' : ''}" data-category="video">
+                <i class="fas fa-video"></i><span>教学视频</span>
+            </button>
+            <button class="category-btn" th:classappend="${category == 'image' ? 'active' : ''}" data-category="image">
+                <i class="fas fa-image"></i><span>图片资料</span>
+            </button>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">排序方式：</span>
+                <select id="sortSelect" class="filter-select">
+                    <option value="hot" th:selected="${sort == 'hot'}">热门下载</option>
+                    <option value="new" th:selected="${sort == 'new'}">最新上传</option>
+                    <option value="size" th:selected="${sort == 'size'}">文件大小</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">文件格式：</span>
+                <select id="formatSelect" class="filter-select">
+                    <option value="all" th:selected="${format == 'all'}">全部格式</option>
+                    <option value="pdf" th:selected="${format == 'pdf'}">PDF</option>
+                    <option value="mp3" th:selected="${format == 'mp3'}">MP3</option>
+                    <option value="mp4" th:selected="${format == 'mp4'}">MP4</option>
+                    <option value="doc" th:selected="${format == 'doc'}">DOC</option>
+                    <option value="zip" th:selected="${format == 'zip'}">ZIP</option>
+                </select>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchKeyword" class="search-input" placeholder="搜索资源..." th:value="${keyword}">
+                <button class="search-btn" id="searchBtn"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+
+        <!-- 资源网格（动态数据） -->
+        <div class="resource-grid">
+            <div class="row g-4">
+                <div th:each="resource : ${resources}" class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="resource-card" th:data-id="${resource.id}">
+                        <div class="card-media">
+                            <i class="fas" th:class="${resource.fileIcon}" style="font-size: 48px;"></i>
+                            <span class="file-badge" th:text="${resource.fileFormat}">PDF</span>
+                        </div>
+                        <div class="card-content">
+                            <h4 class="resource-title" th:text="${resource.name}">资源标题</h4>
+                            <p class="resource-desc" th:text="${resource.description}">资源描述</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-database"></i> <span th:text="${resource.fileSize}">0</span> MB</span>
+                                <span><i class="fas fa-calendar"></i> <span th:text="${#dates.format(resource.createTime, 'yyyy-MM-dd')}">日期</span></span>
+                                <span><i class="fas fa-download"></i> <span th:text="${resource.downloadCount}">0</span>次</span>
+                            </div>
+                            <button class="download-btn" th:onclick="'downloadResource(' + ${resource.id} + ')'">
+                                <i class="fas fa-download"></i> 立即下载
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 暂无数据提示 -->
+        <div th:if="${#lists.isEmpty(resources)}" class="empty-state text-center" style="padding: 60px 0;">
+            <i class="fas fa-file-alt" style="font-size: 64px; color: var(--text-light); margin-bottom: 20px;"></i>
+            <p style="color: var(--text-gray);">暂无资源</p>
+        </div>
+
+        <!-- 加载更多 -->
+        <div class="load-more" th:if="${hasMore}">
+            <button class="load-more-btn" id="loadMoreBtn">加载更多 <i class="fas fa-arrow-down ms-2"></i></button>
+        </div>
+
+        <!-- 分页 -->
+        <div class="pagination-custom" th:if="${totalPages > 0}">
+            <button class="page-btn" th:disabled="${currentPage == 1}" th:onclick="'goToPage(' + (${currentPage} - 1) + ')'">上一页</button>
+            <div th:each="page : ${#numbers.sequence(1, totalPages)}">
+                <button class="page-btn" th:classappend="${page == currentPage} ? 'active' : ''" th:onclick="'goToPage(' + ${page} + ')'" th:text="${page}">1</button>
+            </div>
+            <button class="page-btn" th:disabled="${currentPage == totalPages}" th:onclick="'goToPage(' + (${currentPage} + 1) + ')'">下一页</button>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- 热门下载区（动态数据） -->
+                <div class="hot-section">
+                    <div class="section-title">
+                        <i class="fas fa-fire"></i> 热门下载排行
+                    </div>
+                    <ul class="hot-list">
+                        <li th:each="hot,stat : ${hotResources}" class="hot-item">
+                            <div class="hot-rank" th:classappend="${stat.index == 0 ? 'top1' : (stat.index == 1 ? 'top2' : (stat.index == 2 ? 'top3' : ''))}" th:text="${stat.count}">1</div>
+                            <div class="hot-info">
+                                <div class="hot-name" th:text="${hot.name}">资源名称</div>
+                                <div class="hot-meta" th:text="${hot.fileFormat} + ' · ' + ${hot.fileSize} + ' MB · 更新于 ' + ${#dates.format(hot.updateTime, 'yyyy-MM-dd')}">元数据</div>
+                            </div>
+                            <div class="hot-download" th:text="${hot.downloadCount} + '下载'">0下载</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- 分类标签云（动态数据） -->
+                <div class="tag-section">
+                    <div class="section-title">
+                        <i class="fas fa-tags"></i> 热门标签
+                    </div>
+                    <div class="tag-cloud">
+                        <span th:each="tag : ${hotTags}" class="tag" th:classappend="${tag.hot ? 'hot' : ''}" th:text="${tag.name}">标签</span>
+                    </div>
+                </div>
+
+                <!-- 友情链接 -->
+                <div class="links-section">
+                    <div class="section-title">
+                        <i class="fas fa-link"></i> 友情链接
+                    </div>
+                    <div class="links-list">
+                        <a href="#">中国京剧网</a>
+                        <a href="#">中国昆曲网</a>
+                        <a href="#">国家大剧院</a>
+                        <a href="#">中国戏曲学院</a>
+                        <a href="#">北京京剧院</a>
+                        <a href="#">上海越剧院</a>
+                        <a href="#">安徽省黄梅戏剧院</a>
+                        <a href="#">河南豫剧院</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部 -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="fas fa-mask"></i> 曲苑Hub</h5>
+                <p>传承国粹艺术，弘扬传统文化<br>为广大戏曲爱好者提供交流学习的平台</p>
+            </div>
+            <div class="col-md-2">
+                <h5>快速链接</h5>
+                <ul class="footer-links">
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系我们</a></li>
+                    <li><a href="#">版权声明</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>内容导航</h5>
+                <ul class="footer-links">
+                    <li><a th:href="@{/video/list}">戏曲视频</a></li>
+                    <li><a th:href="@{/article/list}">曲艺资讯</a></li>
+                    <li><a th:href="@{/forum/list}">交流论坛</a></li>
+                    <li><a th:href="@{/resource/list}">资源下载</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>关注我们</h5>
+                <p><i class="fab fa-weixin"></i> 微信公众号：曲苑Hub</p>
+                <p><i class="fab fa-weibo"></i> 新浪微博：@曲苑Hub</p>
+                <p><i class="fas fa-envelope"></i> 邮箱：quyuanhub@qq.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 曲苑Hub | 传统曲艺文化传播与交流平台 | 传承国粹 交流共享</p>
+        </div>
+    </div>
+</footer>
+
+<!-- 回到顶部按钮 -->
+<div class="back-to-top">
+    <i class="fas fa-arrow-up"></i>
+</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+<script th:src="@{/js/resource.js}"></script>
+<!-- 引入退出登录脚本 -->
+<div th:replace="fragments/header :: logoutScript"></div>
+
+<script>
+    // 分页跳转函数
+    function goToPage(page) {
+        if (page < 1) return;
+        var url = new URL(window.location.href);
+        url.searchParams.set('page', page);
+        window.location.href = url.toString();
+    }
+
+    // 分类切换
+    document.querySelectorAll('.category-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var category = this.getAttribute('data-category');
+            var url = new URL(window.location.href);
+            if (category) {
+                url.searchParams.set('category', category);
+            } else {
+                url.searchParams.delete('category');
+            }
+            url.searchParams.set('page', 1);
+            window.location.href = url.toString();
+        });
+    });
+
+    // 排序切换
+    const sortSelect = document.getElementById('sortSelect');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function() {
+            var url = new URL(window.location.href);
+            url.searchParams.set('sort', this.value);
+            url.searchParams.set('page', 1);
+            window.location.href = url.toString();
+        });
+    }
+
+    // 格式筛选
+    const formatSelect = document.getElementById('formatSelect');
+    if (formatSelect) {
+        formatSelect.addEventListener('change', function() {
+            var url = new URL(window.location.href);
+            url.searchParams.set('format', this.value);
+            url.searchParams.set('page', 1);
+            window.location.href = url.toString();
+        });
+    }
+
+    // 搜索功能
+    const searchBtn = document.getElementById('searchBtn');
+    const searchKeyword = document.getElementById('searchKeyword');
+
+    function doSearch() {
+        var keyword = searchKeyword.value.trim();
+        var url = new URL(window.location.href);
+        if (keyword) {
+            url.searchParams.set('keyword', keyword);
+        } else {
+            url.searchParams.delete('keyword');
+        }
+        url.searchParams.set('page', 1);
+        window.location.href = url.toString();
+    }
+
+    if (searchBtn) {
+        searchBtn.addEventListener('click', doSearch);
+    }
+
+    if (searchKeyword) {
+        searchKeyword.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                doSearch();
+            }
+        });
+    }
+
+    // 下载资源
+    function downloadResource(resourceId) {
+        fetch('/resource/download/' + resourceId, {
+            method: 'POST'
+        })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                throw new Error('下载失败');
+            })
+            .then(blob => {
+                var url = window.URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = '';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            })
+            .catch(error => {
+                console.error('下载错误:', error);
+                alert('下载失败，请稍后重试');
+            });
+    }
+</script>
+</body>
+</html>

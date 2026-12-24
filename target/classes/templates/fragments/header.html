@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>导航栏片段</title>
+</head>
+<body>
+<!-- 导航栏片段 -->
+<nav th:fragment="navbar" class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="fas fa-mask"></i> 曲苑Hub
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${currentPage == 'index' ? 'active' : ''}" th:href="@{/}">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${currentPage == 'video' ? 'active' : ''}" th:href="@{/video/list}">戏曲视频</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${currentPage == 'article' ? 'active' : ''}" th:href="@{/video/article}">曲艺资讯</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${currentPage == 'forum' ? 'active' : ''}" th:href="@{/forum/list}">交流论坛</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:classappend="${currentPage == 'resource' ? 'active' : ''}" th:href="@{/resource/list}">资源下载</a>
+                </li>
+            </ul>
+            <!-- 根据登录状态显示不同按钮 -->
+            <div class="d-flex" th:if="${session.user != null}">
+                <a th:href="@{/user/profile}" class="btn btn-login">个人中心</a>
+                <a href="#" id="logoutBtn" class="btn btn-logout ms-2">退出登录</a>
+            </div>
+            <div class="d-flex" th:if="${session.user == null}">
+                <a th:href="@{/user/login}" class="btn btn-login">登录</a>
+                <a th:href="@{/user/register}" class="btn btn-outline ms-2">注册</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 退出登录脚本 -->
+<script th:fragment="logoutScript">
+    // 退出登录功能
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                fetch('/api/logout', { method: 'POST' })
+                    .then(() => { window.location.href = '/user/login'; })
+                    .catch(() => { window.location.href = '/user/login'; });
+            }
+        });
+    }
+</script>
+</body>
+</html>

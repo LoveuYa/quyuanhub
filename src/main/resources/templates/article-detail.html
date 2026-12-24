@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${article.title} + ' - 曲苑Hub'">资讯详情 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/article-detail.css}">
+</head>
+<body>
+
+<!-- 引入公共导航栏 -->
+<div th:replace="fragments/header :: navbar(currentPage='article')"></div>
+
+<!-- 面包屑导航 -->
+<div class="container">
+    <nav class="breadcrumb-custom">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">首页</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/article/list}">曲艺资讯</a></li>
+            <li class="breadcrumb-item active" th:text="${article.title}">资讯详情</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- 资讯详情区域 -->
+<div class="article-detail-container">
+    <div class="container">
+        <div class="row g-4">
+
+            <!-- 左侧：资讯内容 -->
+            <div class="col-lg-8">
+                <div class="article-content-card">
+                    <!-- 标题 -->
+                    <h1 class="article-title" th:text="${article.title}">资讯标题</h1>
+
+                    <!-- 元信息 -->
+                    <div class="article-meta-bar">
+                        <div class="article-meta-left">
+                            <span class="article-author">
+                                <i class="fas fa-user-circle"></i>
+                                <span th:text="${article.author}">作者</span>
+                            </span>
+                            <span class="article-date">
+                                <i class="fas fa-calendar"></i>
+                                <span th:text="${#dates.format(article.createTime, 'yyyy-MM-dd HH:mm')}">发布日期</span>
+                            </span>
+                            <span class="article-category">
+                                <i class="fas fa-tag"></i>
+                                <span th:text="${article.categoryName}">分类</span>
+                            </span>
+                        </div>
+                        <div class="article-meta-right">
+                            <span class="article-views">
+                                <i class="fas fa-eye"></i>
+                                <span th:text="${article.viewCount}">0</span> 次阅读
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 封面图 -->
+                    <div class="article-cover" th:if="${article.coverUrl}">
+                        <img th:src="${article.coverUrl}" alt="封面图">
+                    </div>
+
+                    <!-- 正文内容 -->
+                    <div class="article-body" th:utext="${article.content}">
+                        正文内容
+                    </div>
+                </div>
+
+                <!-- 上一篇下一篇 -->
+                <div class="article-pagination">
+                    <a th:if="${prevArticle != null}" th:href="@{/article/detail/{id}(id=${prevArticle.id})}" class="prev-article">
+                        <i class="fas fa-chevron-left"></i> 上一篇：<span th:text="${prevArticle.title}">上一篇</span>
+                    </a>
+                    <a th:if="${nextArticle != null}" th:href="@{/article/detail/{id}(id=${nextArticle.id})}" class="next-article">
+                        下一篇：<span th:text="${nextArticle.title}">下一篇</span> <i class="fas fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 右侧：侧边栏 -->
+            <div class="col-lg-4">
+                <!-- 相关推荐 -->
+                <div class="related-articles">
+                    <div class="related-header">
+                        <h3><i class="fas fa-newspaper"></i> 相关推荐</h3>
+                    </div>
+                    <div class="related-list">
+                        <div th:each="related : ${relatedArticles}" class="related-item" th:data-id="${related.id}">
+                            <div class="related-info">
+                                <div class="related-title" th:text="${related.title}">推荐文章标题</div>
+                                <div class="related-meta">
+                                    <span><i class="fas fa-calendar"></i> <span th:text="${#dates.format(related.createTime, 'yyyy-MM-dd')}">日期</span></span>
+                                    <span><i class="fas fa-eye"></i> <span th:text="${related.viewCount}">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 热门资讯 -->
+                <div class="hot-articles">
+                    <div class="related-header">
+                        <h3><i class="fas fa-fire"></i> 热门排行</h3>
+                    </div>
+                    <ul class="hot-list">
+                        <li th:each="hot,stat : ${hotArticles}" class="hot-item">
+                            <span class="hot-rank" th:classappend="${stat.index == 0} ? 'top1' : (${stat.index == 1} ? 'top2' : (${stat.index == 2} ? 'top3' : ''))" th:text="${stat.count}">1</span>
+                            <a th:href="@{/article/detail/{id}(id=${hot.id})}" th:text="${hot.title}" class="hot-title">热门标题</a>
+                            <span class="hot-views" th:text="${hot.viewCount} + '阅读'">0阅读</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 底部 -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="fas fa-mask"></i> 曲苑Hub</h5>
+                <p>传承国粹艺术，弘扬传统文化<br>为广大戏曲爱好者提供交流学习的平台</p>
+            </div>
+            <div class="col-md-2">
+                <h5>快速链接</h5>
+                <ul class="footer-links"><li><a href="#">关于我们</a></li><li><a href="#">联系我们</a></li><li><a href="#">版权声明</a></li></ul>
+            </div>
+            <div class="col-md-3">
+                <h5>内容导航</h5>
+                <ul class="footer-links">
+                    <li><a th:href="@{/video/list}">戏曲视频</a></li>
+                    <li><a th:href="@{/article/list}">曲艺资讯</a></li>
+                    <li><a th:href="@{/forum/list}">交流论坛</a></li>
+                    <li><a th:href="@{/resource/list}">资源下载</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>关注我们</h5>
+                <p><i class="fab fa-weixin"></i> 微信公众号：曲苑Hub</p>
+                <p><i class="fab fa-weibo"></i> 新浪微博：@曲苑Hub</p>
+                <p><i class="fas fa-envelope"></i> 邮箱：quyuanhub@qq.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2024 曲苑Hub | 传统曲艺文化传播与交流平台 | 传承国粹 交流共享</p></div>
+    </div>
+</footer>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script th:src="@{/js/article-detail.js}"></script>
+<!-- 引入退出登录脚本 -->
+<div th:replace="fragments/header :: logoutScript"></div>
+</body>
+</html>

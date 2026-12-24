@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.quyuanhub.mapper.TbArticleMapper">
+
+    <resultMap id="BaseResultMap" type="com.quyuanhub.entity.TbArticle">
+            <id property="id" column="id" />
+            <result property="title" column="title" />
+            <result property="summary" column="summary" />
+            <result property="content" column="content" />
+            <result property="coverUrl" column="cover_url" />
+            <result property="categoryId" column="category_id" />
+            <result property="author" column="author" />
+            <result property="viewCount" column="view_count" />
+            <result property="status" column="status" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,title,summary,content,cover_url,category_id,
+        author,view_count,status,create_time,update_time
+    </sql>
+</mapper>

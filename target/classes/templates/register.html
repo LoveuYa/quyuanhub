@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 曲苑Hub</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入自定义样式 -->
+    <link rel="stylesheet" th:href="@{/css/register.css}">
+
+    <!-- 配置Tailwind自定义主题 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        secondary: '#6B7280',
+                        neutral: {
+                            100: '#F3F4F6',
+                            200: '#E5E7EB',
+                            300: '#D1D5DB',
+                            800: '#1F2937',
+                            900: '#111827'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                },
+            }
+        }
+    </script>
+
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .input-focus {
+                @apply focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none;
+            }
+            .btn-hover {
+                @apply hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 transition-all duration-300;
+            }
+            .card-hover {
+                @apply hover:shadow-xl transition-shadow duration-500;
+            }
+        }
+    </style>
+
+    <style>
+        body {
+            background-color: #f9fafb;
+            background-image:
+                    radial-gradient(circle at 10% 20%, rgba(22, 93, 255, 0.05) 0%, transparent 20%),
+                    radial-gradient(circle at 90% 80%, rgba(22, 93, 255, 0.05) 0%, transparent 20%);
+            background-attachment: fixed;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .form-group {
+            animation: fadeIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+        .form-group:nth-child(5) { animation-delay: 0.5s; }
+        .form-group:nth-child(6) { animation-delay: 0.6s; }
+
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 0.85rem;
+            border-left: 4px solid #c62828;
+        }
+        .error-message.show { display: block; }
+
+        .field-error {
+            color: #dc2626;
+            font-size: 0.7rem;
+            margin-top: 4px;
+            display: none;
+        }
+        .field-error.show { display: block; }
+
+        input.error { border-color: #dc2626 !important; }
+
+        .password-strength {
+            margin-top: 8px;
+            height: 4px;
+            background-color: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .password-strength-bar {
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        .password-strength-text {
+            font-size: 0.7rem;
+            margin-top: 4px;
+            color: #6B7280;
+        }
+    </style>
+</head>
+<body class="font-inter min-h-screen flex items-center justify-center p-4">
+
+<div class="w-full max-w-md">
+    <div class="bg-white rounded-2xl shadow-lg p-8 card-hover">
+        <div class="text-center mb-8 animate-fade-in opacity-0" style="animation-delay: 0s;">
+            <h1 class="text-2xl font-bold text-neutral-900 mb-1">创建账户</h1>
+            <p class="text-secondary text-sm">填写以下信息，立即加入曲苑Hub</p>
+        </div>
+
+        <div id="errorMessage" class="error-message">
+            <i class="fa fa-exclamation-circle"></i> <span id="errorText"></span>
+        </div>
+
+        <form id="registerForm" class="space-y-4">
+            <!-- 用户名 -->
+            <div class="form-group">
+                <label for="username" class="block text-sm font-medium text-neutral-800 mb-1">用户名 <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <input type="text" id="username" class="w-full pl-10 pr-4 py-3 rounded-lg border border-neutral-300 input-focus"
+                           placeholder="4-20位，字母、数字、下划线">
+                </div>
+                <div id="usernameError" class="field-error"></div>
+            </div>
+
+            <!-- 邮箱 -->
+            <div class="form-group">
+                <label for="email" class="block text-sm font-medium text-neutral-800 mb-1">邮箱 <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                        <i class="fa fa-envelope"></i>
+                    </div>
+                    <input type="email" id="email" class="w-full pl-10 pr-4 py-3 rounded-lg border border-neutral-300 input-focus"
+                           placeholder="请输入邮箱地址">
+                </div>
+                <div id="emailError" class="field-error"></div>
+            </div>
+
+            <!-- 手机号 -->
+            <div class="form-group">
+                <label for="phone" class="block text-sm font-medium text-neutral-800 mb-1">手机号 <span class="text-gray-400 text-xs">（可选）</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                        <i class="fa fa-phone"></i>
+                    </div>
+                    <input type="tel" id="phone" class="w-full pl-10 pr-4 py-3 rounded-lg border border-neutral-300 input-focus"
+                           placeholder="请输入手机号码">
+                </div>
+                <div id="phoneError" class="field-error"></div>
+            </div>
+
+            <!-- 昵称 -->
+            <div class="form-group">
+                <label for="nickname" class="block text-sm font-medium text-neutral-800 mb-1">昵称 <span class="text-gray-400 text-xs">（可选）</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                        <i class="fa fa-tag"></i>
+                    </div>
+                    <input type="text" id="nickname" class="w-full pl-10 pr-4 py-3 rounded-lg border border-neutral-300 input-focus"
+                           placeholder="请输入昵称">
+                </div>
+            </div>
+
+            <!-- 密码 -->
+            <div class="form-group">
+                <label for="password" class="block text-sm font-medium text-neutral-800 mb-1">密码 <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                        <i class="fa fa-lock"></i>
+                    </div>
+                    <input type="password" id="password" class="w-full pl-10 pr-10 py-3 rounded-lg border border-neutral-300 input-focus"
+                           placeholder="请输入密码（至少6位）">
+                    <button type="button" id="togglePassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-secondary hover:text-neutral-800">
+                        <i class="fa fa-eye-slash"></i>
+                    </button>
+                </div>
+                <div class="password-strength">
+                    <div class="password-strength-bar" id="strengthBar"></div>
+                </div>
+                <div class="password-strength-text" id="strengthText"></div>
+                <div id="passwordError" class="field-error"></div>
+            </div>
+
+            <!-- 确认密码 -->
+            <div class="form-group">
+                <label for="confirmPassword" class="block text-sm font-medium text-neutral-800 mb-1">确认密码 <span class="text-red-500">*</span></label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-secondary">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                    <input type="password" id="confirmPassword" class="w-full pl-10 pr-10 py-3 rounded-lg border border-neutral-300 input-focus"
+                           placeholder="请再次输入密码">
+                    <button type="button" id="toggleConfirmPassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-secondary hover:text-neutral-800">
+                        <i class="fa fa-eye-slash"></i>
+                    </button>
+                </div>
+                <div id="confirmError" class="field-error"></div>
+            </div>
+
+            <!-- 用户协议 -->
+            <div class="form-group flex items-center">
+                <input type="checkbox" id="agreeTerms" class="w-4 h-4 rounded border-neutral-300 text-primary focus:ring-primary/30">
+                <label for="agreeTerms" class="ml-2 text-sm text-neutral-800">
+                    我已阅读并同意 <a href="#" class="text-primary hover:text-primary/80">《用户协议》</a> 和 <a href="#" class="text-primary hover:text-primary/80">《隐私政策》</a>
+                </label>
+            </div>
+
+            <!-- 注册按钮 -->
+            <div class="form-group pt-2">
+                <button type="submit" id="registerBtn"
+                        class="w-full bg-primary text-white font-medium py-3 px-4 rounded-lg btn-hover active:translate-y-0 active:shadow-md">
+                    <i class="fa fa-user-plus mr-2"></i> 立即注册
+                </button>
+            </div>
+
+            <div class="text-center text-sm text-secondary pt-2">
+                已有账号？ <a th:href="@{/user/login}" class="font-medium text-primary hover:text-primary/80">立即登录</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 引入jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- 引入注册脚本 -->
+<script th:src="@{/js/register.js}"></script>
+</body>
+</html>

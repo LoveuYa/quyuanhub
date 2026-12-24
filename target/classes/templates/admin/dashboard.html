@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 曲苑Hub</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-container">
+    <!-- 侧边栏 -->
+    <div class="admin-sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-mask"></i> 曲苑Hub
+            <small>管理后台</small>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="menu-item active">
+                <a href="/admin/dashboard"><i class="fas fa-chart-line"></i> 控制台</a>
+            </li>
+            <li class="menu-item">
+                <a href="/admin/users"><i class="fas fa-users"></i> 用户管理</a>
+            </li>
+            <li class="menu-item">
+                <a href="/admin/articles"><i class="fas fa-newspaper"></i> 资讯管理</a>
+            </li>
+            <li class="menu-item">
+                <a href="/admin/videos"><i class="fas fa-video"></i> 视频管理</a>
+            </li>
+            <li class="menu-item">
+                <a href="/admin/forums"><i class="fas fa-comments"></i> 论坛管理</a>
+            </li>
+            <li class="menu-item">
+                <a href="/admin/replies"><i class="fas fa-reply-all"></i> 回复管理</a>
+            </li>
+
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>退出登录</span></a>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="admin-main">
+        <div class="admin-header">
+            <h2><i class="fas fa-chart-line"></i> 控制台</h2>
+            <div class="admin-user">
+                <i class="fas fa-user-circle"></i> 管理员
+            </div>
+        </div>
+
+        <div class="admin-content">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-info">
+                        <h3 id="userCount">0</h3>
+                        <p>用户总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-newspaper"></i></div>
+                    <div class="stat-info">
+                        <h3 id="articleCount">0</h3>
+                        <p>资讯总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-video"></i></div>
+                    <div class="stat-info">
+                        <h3 id="videoCount">0</h3>
+                        <p>视频总数</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-comments"></i></div>
+                    <div class="stat-info">
+                        <h3 id="postCount">0</h3>
+                        <p>帖子总数</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-links">
+                <h3>快捷操作</h3>
+                <div class="link-grid">
+                    <a href="/admin/users" class="quick-link">
+                        <i class="fas fa-user-plus"></i> 用户管理
+                    </a>
+                    <a href="/admin/articles" class="quick-link">
+                        <i class="fas fa-edit"></i> 资讯管理
+                    </a>
+                    <a href="/admin/forums" class="quick-link">
+                        <i class="fas fa-thumbtack"></i> 帖子置顶
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    // 退出登录功能
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (confirm('确定要退出登录吗？')) {
+                fetch('/admin/api/logout', { method: 'POST' })
+                    .then(() => { window.location.href = '/admin/login'; })
+                    .catch(() => { window.location.href = '/admin/login'; });
+            }
+        });
+    }
+
+    // 加载统计数据
+    fetch('/admin/api/statistics')
+        .then(res => res.json())
+        .then(data => {
+            if (data.code === 200) {
+                document.getElementById('userCount').textContent = data.data.userCount;
+                document.getElementById('articleCount').textContent = data.data.articleCount;
+                document.getElementById('videoCount').textContent = data.data.videoCount;
+                document.getElementById('postCount').textContent = data.data.postCount;
+            }
+        });
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>曲苑Hub - 传统曲艺文化传播与交流平台</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<!-- 引入公共导航栏，设置当前页面为 index -->
+<div th:replace="fragments/header :: navbar(currentPage='index')"></div>
+
+<!-- 英雄区 -->
+<section class="hero">
+    <img src="https://picsum.photos/1920/1080?random=1" alt="戏曲舞台" class="hero-bg">
+    <div class="hero-overlay"></div>
+    <div class="hero-content animate">
+        <span class="hero-badge"><i class="fas fa-drumstick-bite"></i> 传承国粹 · 交流共享</span>
+        <h1>曲苑Hub<br>传统曲艺文化传播与交流平台</h1>
+        <p>汇聚京剧、越剧、黄梅戏等经典剧种，为戏曲爱好者提供一站式学习交流空间</p>
+        <a th:href="@{/video/list}" class="btn btn-primary btn-lg">探索戏曲世界 <i class="fas fa-arrow-right ms-2"></i></a>
+    </div>
+</section>
+
+<!-- 特色卡片区 -->
+<section class="features">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle">核心功能</span>
+            <h2>一站式戏曲文化服务平台</h2>
+            <p>集视频学习、资讯获取、互动交流、资源下载于一体</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-video"></i></div>
+                    <h3>视频点播</h3>
+                    <p>京剧、越剧、黄梅戏等经典名段高清在线观看，名家表演一网打尽</p>
+                    <a th:href="@{/video/list}" class="feature-link">立即观看 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-newspaper"></i></div>
+                    <h3>曲艺资讯</h3>
+                    <p>实时推送戏曲新闻、名家访谈、演出预告，掌握行业最新动态</p>
+                    <a th:href="@{/video/article}" class="feature-link">阅读资讯 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-comments"></i></div>
+                    <h3>交流论坛</h3>
+                    <p>与全国戏迷交流心得，分享学习经验，共同传承国粹艺术</p>
+                    <a th:href="@{/forum/list}" class="feature-link">进入论坛 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-download"></i></div>
+                    <h3>资源下载</h3>
+                    <p>曲谱、剧本、教学视频等学习资源免费下载，助力戏曲学习</p>
+                    <a th:href="@{/resource/list}" class="feature-link">下载资源 <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 热门视频推荐区 -->
+<section class="videos-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle">热门推荐</span>
+            <h2>热门戏曲视频</h2>
+            <p>精选经典唱段，感受戏曲艺术的独特魅力</p>
+        </div>
+        <div class="row">
+            <!-- 动态加载视频列表 -->
+            <div th:each="video : ${hotVideos}" class="col-md-3">
+                <div class="video-card" th:data-id="${video.id}" onclick="window.location.href='/video/detail/' + this.getAttribute('data-id')">
+                    <div class="video-img">
+                        <img th:src="${video.coverUrl}" alt="视频封面">
+                        <div class="play-overlay"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-info">
+                        <span class="category-tag" th:text="${video.categoryName}">分类</span>
+                        <h4 th:text="${video.title}">视频标题</h4>
+                        <div class="video-meta">
+                            <span><i class="fas fa-eye"></i> <span th:text="${video.viewCount}">0</span>次播放</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 静态示例（当后端无数据时显示） -->
+            <div th:if="${#lists.isEmpty(hotVideos)}" class="col-md-3">
+                <div class="video-card" onclick="window.location.href='/video/detail/1'">
+                    <div class="video-img">
+                        <img src="https://ts1.tc.mm.bing.net/th/id/OIP-C.nqJj6BfVxhWjl4u8MM0_dwHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" alt="贵妃醉酒">
+                        <div class="play-overlay"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-info">
+                        <span class="category-tag">京剧</span>
+                        <h4>京剧《贵妃醉酒》经典选段</h4>
+                        <div class="video-meta">
+                            <span><i class="fas fa-eye"></i> 1.2万次播放</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(hotVideos)}" class="col-md-3">
+                <div class="video-card" onclick="window.location.href='/video/detail/2'">
+                    <div class="video-img">
+                        <img src="https://ts1.tc.mm.bing.net/th/id/OIP-C.dFNd4-bcfW6IyJH4o_0aXAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3" alt="梁祝">
+                        <div class="play-overlay"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-info">
+                        <span class="category-tag">越剧</span>
+                        <h4>越剧《梁山伯与祝英台》</h4>
+                        <div class="video-meta">
+                            <span><i class="fas fa-eye"></i> 9.8万次播放</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(hotVideos)}" class="col-md-3">
+                <div class="video-card" onclick="window.location.href='/video/detail/3'">
+                    <div class="video-img">
+                        <img src="https://china144-1257247002.file.myqcloud.com/2024/07/20c0ff015f7b5fb.jpg" alt="女驸马">
+                        <div class="play-overlay"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-info">
+                        <span class="category-tag">黄梅戏</span>
+                        <h4>黄梅戏《女驸马》经典唱段</h4>
+                        <div class="video-meta">
+                            <span><i class="fas fa-eye"></i> 15.3万次播放</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(hotVideos)}" class="col-md-3">
+                <div class="video-card" onclick="window.location.href='/video/detail/4'">
+                    <div class="video-img">
+                        <img src="https://img.phb123.com/uploads/allimg/190527/42-1Z52G543240-L.jpg" alt="花木兰">
+                        <div class="play-overlay"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-info">
+                        <span class="category-tag">豫剧</span>
+                        <h4>豫剧《花木兰》选段</h4>
+                        <div class="video-meta">
+                            <span><i class="fas fa-eye"></i> 22.1万次播放</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a th:href="@{/video/list}" class="btn btn-outline-primary">浏览更多视频 <i class="fas fa-arrow-right ms-2"></i></a>
+        </div>
+    </div>
+</section>
+
+<!-- 论坛热帖区 -->
+<section class="forum-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="subtitle">热门讨论</span>
+            <h2>戏迷交流论坛</h2>
+            <p>与全国戏曲爱好者交流心得，共同探讨戏曲艺术</p>
+        </div>
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- 动态加载论坛热帖 -->
+                <div th:each="post : ${hotPosts}" class="post-card" th:data-id="${post.id}" onclick="window.location.href='/forum/detail/' + this.getAttribute('data-id')">
+                    <div class="post-title">
+                        <a th:href="@{/forum/detail/{id}(id=${post.id})}" th:text="${post.title}">帖子标题</a>
+                    </div>
+                    <div class="post-meta">
+                        <span><i class="fas fa-user"></i> <span th:text="${post.author}">作者</span></span>
+                        <span><i class="fas fa-clock"></i> <span th:text="${#dates.format(post.createTime, 'yyyy-MM-dd')}">日期</span></span>
+                        <div class="post-stats">
+                            <span><i class="fas fa-comment"></i> <span th:text="${post.replyCount}">0</span>回复</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 静态示例（当后端无数据时显示） -->
+                <div th:if="${#lists.isEmpty(hotPosts)}" class="post-card" onclick="window.location.href='/forum/detail/1'">
+                    <div class="post-title">大家觉得京剧的唱腔哪个流派最好听？</div>
+                    <div class="post-meta">
+                        <span><i class="fas fa-user"></i> 戏曲迷小张</span>
+                        <span><i class="fas fa-clock"></i> 2024-03-14</span>
+                        <div class="post-stats">
+                            <span><i class="fas fa-comment"></i> 28回复</span>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(hotPosts)}" class="post-card" onclick="window.location.href='/forum/detail/2'">
+                    <div class="post-title">越剧《红楼梦》哪个版本最经典？</div>
+                    <div class="post-meta">
+                        <span><i class="fas fa-user"></i> 越剧爱好者</span>
+                        <span><i class="fas fa-clock"></i> 2024-03-13</span>
+                        <div class="post-stats">
+                            <span><i class="fas fa-comment"></i> 45回复</span>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(hotPosts)}" class="post-card" onclick="window.location.href='/forum/detail/3'">
+                    <div class="post-title">求推荐适合初学者学习的黄梅戏唱段</div>
+                    <div class="post-meta">
+                        <span><i class="fas fa-user"></i> 新手学戏</span>
+                        <span><i class="fas fa-clock"></i> 2024-03-12</span>
+                        <div class="post-stats">
+                            <span><i class="fas fa-comment"></i> 56回复</span>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${#lists.isEmpty(hotPosts)}" class="post-card" onclick="window.location.href='/forum/detail/4'">
+                    <div class="post-title">豫剧《花木兰》中"刘大哥讲话"这段该怎么练习？</div>
+                    <div class="post-meta">
+                        <span><i class="fas fa-user"></i> 豫剧迷</span>
+                        <span><i class="fas fa-clock"></i> 2024-03-11</span>
+                        <div class="post-stats">
+                            <span><i class="fas fa-comment"></i> 34回复</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a th:href="@{/forum/list}" class="btn btn-primary">进入论坛交流 <i class="fas fa-arrow-right ms-2"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 底部 -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5><i class="fas fa-mask"></i> 曲苑Hub</h5>
+                <p>传承国粹艺术，弘扬传统文化<br>为广大戏曲爱好者提供交流学习的平台</p>
+            </div>
+            <div class="col-md-2">
+                <h5>快速链接</h5>
+                <ul class="footer-links">
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系我们</a></li>
+                    <li><a href="#">版权声明</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>内容导航</h5>
+                <ul class="footer-links">
+                    <li><a th:href="@{/video/list}">戏曲视频</a></li>
+                    <li><a th:href="@{/article/list}">曲艺资讯</a></li>
+                    <li><a th:href="@{/forum/list}">交流论坛</a></li>
+                    <li><a th:href="@{/resource/list}">资源下载</a></li>
+                </ul>
+            </div>
+            <div class="col-md-3">
+                <h5>关注我们</h5>
+                <p><i class="fab fa-weixin"></i> 微信公众号：曲苑Hub</p>
+                <p><i class="fab fa-weibo"></i> 新浪微博：@曲苑Hub</p>
+                <p><i class="fas fa-envelope"></i> 邮箱：quyuanhub@qq.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 曲苑Hub | 传统曲艺文化传播与交流平台 | 传承国粹 交流共享</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/main.js}"></script>
+<!-- 引入退出登录脚本 -->
+<div th:replace="fragments/header :: logoutScript"></div>
+
+<script>
+    // 视频卡片点击跳转
+    document.querySelectorAll('.video-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+            var videoId = this.getAttribute('data-id');
+            if (videoId) {
+                window.location.href = '/video/detail/' + videoId;
+            }
+        });
+    });
+
+    // 帖子卡片点击跳转
+    document.querySelectorAll('.post-card').forEach(function(card) {
+        card.addEventListener('click', function(e) {
+            if (e.target.tagName === 'A') return;
+            var postId = this.getAttribute('data-id');
+            if (postId) {
+                window.location.href = '/forum/detail/' + postId;
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,757 @@
+/* =====================================================
+   曲苑Hub - 个人中心专用样式（与资源下载页风格统一）
+   ===================================================== */
+
+/* 页面主体 */
+.profile-body {
+    background: var(--bg-warm);
+    min-height: calc(100vh - 88px - 300px);
+    padding: 30px 0 60px;
+    margin-top: 88px;
+}
+
+/* ========== 个人资料卡片 ========== */
+.profile-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 30px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.profile-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+}
+
+/* 封面区域 - 与资源下载页头部风格一致 */
+.profile-cover {
+    height: 130px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    position: relative;
+}
+
+.edit-profile-btn {
+    position: absolute;
+    bottom: 16px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 8px 20px;
+    border-radius: 40px;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-profile-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+}
+
+/* 头像区域 */
+.profile-avatar {
+    position: absolute;
+    bottom: -50px;
+    left: 40px;
+}
+
+.avatar-wrapper {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: white;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease;
+}
+
+.avatar-wrapper:hover {
+    transform: scale(1.02);
+}
+
+.avatar-wrapper .default-avatar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 56px;
+    color: white;
+}
+
+.avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: white;
+    font-size: 12px;
+    gap: 4px;
+    flex-direction: column;
+    backdrop-filter: blur(3px);
+}
+
+.avatar-wrapper:hover .avatar-overlay {
+    opacity: 1;
+}
+
+/* 用户信息区域 */
+.profile-info {
+    padding: 65px 40px 28px 170px;
+}
+
+.profile-name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+}
+
+.profile-username {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+}
+
+.profile-signature {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    padding: 14px 0;
+    border-top: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    margin: 12px 0;
+    background: #fafaf8;
+    padding-left: 16px;
+    border-radius: 10px;
+}
+
+/* 统计数据 */
+.profile-stats {
+    display: flex;
+    gap: 36px;
+    margin-top: 8px;
+}
+
+.profile-stat {
+    text-align: center;
+}
+
+.profile-stat .number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.profile-stat .label {
+    font-size: 0.75rem;
+    color: var(--text-light);
+    letter-spacing: 1px;
+}
+
+/* ========== 导航标签（与资源下载页分类导航一致） ========== */
+.profile-nav {
+    background: white;
+    border-radius: 16px;
+    padding: 6px;
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.profile-nav .nav-item {
+    flex: 1;
+    padding: 12px 20px;
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-gray);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.profile-nav .nav-item:hover {
+    background: #f5f5f5;
+    color: var(--primary);
+}
+
+.profile-nav .nav-item.active {
+    background: var(--primary);
+    color: white;
+}
+
+/* 移除下划线伪元素 */
+.profile-nav .nav-item.active::after {
+    display: none;
+}
+
+/* ========== 内容面板 ========== */
+.content-panel {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+
+.panel-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.panel-title i {
+    color: var(--primary);
+    margin-right: 10px;
+}
+
+/* ========== 表单样式 ========== */
+.form-row {
+    margin-bottom: 22px;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border-light);
+    border-radius: 12px;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(139, 105, 20, 0.1);
+}
+
+.form-control:disabled {
+    background: #f8f8f8;
+    color: var(--text-light);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-hint {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    margin-top: 6px;
+}
+
+/* 按钮样式（与资源下载页统一） */
+.btn-primary-custom {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 40px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-custom:hover {
+    background: var(--primary-light);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 105, 20, 0.3);
+}
+
+.btn-outline-custom {
+    background: transparent;
+    border: 1.5px solid var(--border-light);
+    padding: 12px 32px;
+    border-radius: 40px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-gray);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-custom:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+/* ========== 帖子列表 ========== */
+.post-item {
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.post-item:hover {
+    transform: translateX(6px);
+    padding-left: 12px;
+}
+
+.post-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.post-meta {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    display: flex;
+    gap: 20px;
+}
+
+.post-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.post-stats span {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* ========== 收藏卡片（与资源下载页卡片风格一致） ========== */
+.favorite-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.favorite-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+}
+
+.favorite-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.favorite-cover {
+    height: 150px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.favorite-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.favorite-card:hover .favorite-cover img {
+    transform: scale(1.05);
+}
+
+.favorite-type {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.favorite-info {
+    padding: 14px;
+}
+
+.favorite-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--text-dark);
+}
+
+.favorite-meta {
+    font-size: 0.7rem;
+    color: var(--text-light);
+}
+
+/* ========== 浏览历史 ========== */
+.history-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    gap: 18px;
+}
+
+.history-item:hover {
+    background: #fafafa;
+    padding-left: 12px;
+    border-radius: 12px;
+}
+
+.history-cover {
+    width: 90px;
+    height: 65px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.history-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.history-info {
+    flex: 1;
+}
+
+.history-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text-dark);
+}
+
+.history-time {
+    font-size: 0.7rem;
+    color: var(--text-light);
+}
+
+.history-type {
+    font-size: 0.7rem;
+    color: var(--primary);
+    background: rgba(139, 105, 20, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+/* ========== 修改密码表单 ========== */
+.password-form {
+    max-width: 520px;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 992px) {
+    .profile-body {
+        margin-top: 76px;
+    }
+
+    .profile-info {
+        padding: 60px 30px 20px 160px;
+    }
+
+    .profile-name {
+        font-size: 1.3rem;
+    }
+
+    .profile-stats {
+        gap: 24px;
+    }
+
+    .profile-stat .number {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .profile-body {
+        margin-top: 66px;
+        padding: 20px 0 40px;
+    }
+
+    .profile-cover {
+        height: 100px;
+    }
+
+    .profile-avatar {
+        left: 20px;
+        bottom: -40px;
+    }
+
+    .avatar-wrapper {
+        width: 80px;
+        height: 80px;
+    }
+
+    .avatar-wrapper .default-avatar {
+        font-size: 42px;
+    }
+
+    .profile-info {
+        padding: 50px 20px 15px 110px;
+    }
+
+    .profile-name {
+        font-size: 1.1rem;
+    }
+
+    .profile-signature {
+        font-size: 0.75rem;
+        padding: 8px 12px;
+    }
+
+    .profile-stats {
+        gap: 16px;
+    }
+
+    .profile-stat .number {
+        font-size: 1rem;
+    }
+
+    .profile-stat .label {
+        font-size: 0.6rem;
+    }
+
+    .edit-profile-btn {
+        bottom: 10px;
+        right: 15px;
+        padding: 5px 12px;
+        font-size: 0.7rem;
+    }
+
+    .profile-nav .nav-item {
+        font-size: 0.75rem;
+        padding: 8px 12px;
+        white-space: nowrap;
+    }
+
+    .content-panel {
+        padding: 18px;
+    }
+
+    .panel-title {
+        font-size: 0.95rem;
+    }
+
+    .favorite-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .history-item {
+        gap: 12px;
+    }
+
+    .history-cover {
+        width: 70px;
+        height: 55px;
+    }
+
+    .history-title {
+        font-size: 0.8rem;
+    }
+
+    .btn-primary-custom,
+    .btn-outline-custom {
+        padding: 8px 20px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .profile-stats {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .profile-stat {
+        flex: 1;
+        min-width: 60px;
+    }
+}
+/* 个人资料卡片容器 - 关键修复1 */
+.profile-card {
+    background: white;
+    border-radius: 20px;
+    overflow: visible;  /* 允许头像超出卡片边界 */
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 30px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;  /* 作为头像的定位参考 */
+}
+
+/* 封面 - 关键修复2 */
+.profile-cover {
+    height: 130px;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    position: relative;
+    border-radius: 20px 20px 0 0;
+}
+
+/* 头像容器 - 关键修复3 */
+.profile-avatar {
+    position: absolute;
+    bottom: 100px;
+    left: 40px;
+    z-index: 10;  /* 确保头像在最上层 */
+}
+
+/* 头像包装器 */
+.avatar-wrapper {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 4px solid white;
+    background: white;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+/* 用户信息区域 - 关键修复4 */
+.profile-info {
+    padding: 20px 30px 20px 170px;  /* 左边距为头像留出空间 */
+    min-height: 130px;
+    position: relative;
+    z-index: 5;
+}
+
+/* 退出登录按钮样式 */
+.btn-logout {
+    background: transparent;
+    border: 1.5px solid #dc2626;
+    color: #dc2626;
+    border-radius: 40px;
+    padding: 8px 24px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-logout:hover {
+    background: #dc2626;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* 帖子列表样式 */
+.post-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.post-item:hover {
+    background: #fafaf8;
+    transform: translateX(5px);
+    padding-left: 10px;
+}
+
+.post-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+}
+
+.post-meta {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    display: flex;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.post-stats {
+    display: flex;
+    gap: 16px;
+}
+
+.post-stats span {
+    font-size: 0.7rem;
+    color: var(--text-light);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* 分页样式 */
+.pagination-custom {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-light);
+}
+
+.page-btn {
+    background: white;
+    border: 1px solid var(--border-light);
+    padding: 6px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.page-btn:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
